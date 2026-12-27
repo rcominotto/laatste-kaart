@@ -66,7 +66,7 @@ svg.card text{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:
 .dir{position:absolute;width:34px;fill:none;stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .dir.a{left:14px}.dir.z{right:14px;transform:rotate(180deg)}.ccw .dir.a{transform:scaleY(-1)}.ccw .dir.z{transform:rotate(180deg) scaleY(-1)}
 .beurt{text-align:center;line-height:1.1}.beurt strong{display:block;font-size:30px;font-weight:800;overflow-wrap:anywhere}.beurt.mine strong{color:var(--hot);font-size:36px;line-height:33px}.beurt.start strong{animation:pop .4s cubic-bezier(.2,1.6,.5,1)}.beurt span{display:block;min-height:20px;margin-top:3px}
-.log{min-height:24px;text-align:center}
+.log{min-height:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;text-align:center}.mini{width:32px;flex:none}.kl{width:28px;flex:none}
 .me{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;padding:4px 12px 8px}
 .me .say.on{background:var(--y);color:#2a1230;font-weight:800}
 .hand{padding:14px 12px calc(12px + env(safe-area-inset-bottom));background:#1d0b22;border-top:4px solid var(--line);max-height:46dvh;overflow-y:auto}
@@ -2482,16 +2482,16 @@ function act(s, pid, a) {
   if (card.c === 'w' && !COLORS.includes(a.color)) return 'Kies een kleur.';
   p.hand.splice(k, 1); s.discard.push(card); s.drawn = null; s.catchable = null;
   s.color = card.c === 'w' ? a.color : card.c;
-  s.log = `${p.name} speelt ${label(card)}${card.c === 'w' ? ' en kiest ' + NAMES[s.color] : ''}.`;
+  s.log = `${p.name} speelt \u0001${card.c}:${card.v}\u0001${card.c === 'w' ? ` en kiest \u0002${s.color}\u0002` : ''}`;
   if (p.hand.length === 1 && !p.said) s.catchable = p.id;
   const active = s.players.filter(x => !x.wait).length;
   if (card.v === 'rev') { s.dir *= -1; if (active === 2) s.turn = nextIdx(s); }
-  if (card.v === 'skip') { s.turn = nextIdx(s); s.log += ` ${s.players[s.turn].name} slaat over.`; }
+  if (card.v === 'skip') { s.turn = nextIdx(s); s.log += ` ${s.players[s.turn].name} slaat over`; }
   if (card.v === '+2' || card.v === '+4') {
     s.pending += +card.v[1];
     if (!s.opts.stack || !p.hand.length) {
       const j = nextIdx(s), q = s.players[j], n = s.pending; s.pending = 0;
-      give(s, q, n); s.turn = j; s.log += ` ${q.name} pakt er ${n}.`;
+      give(s, q, n); s.turn = j; s.log += ` ${q.name} pakt er ${n}`;
     }
   }
   if (!p.hand.length) {
@@ -2683,7 +2683,7 @@ function cardSVG(c) {
 /* ============ 4. SCHERM ============ */
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const clean = n => String(n || '').trim().slice(0, 14) || 'Speler';
+const clean = n => String(n || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 14) || 'Speler';
 const unique = n => { let k = 2, r = n; while (S.players.some(p => p.name === r)) r = `${n} ${k++}`; return r; };
 let screen = 'home', picking = null, nameV = '', codeV = location.hash.slice(1, 6).toUpperCase(), wasTurn = false, mute = false, toastT;
 try { nameV = localStorage.getItem('naam') || ''; mute = localStorage.getItem('stil') === '1'; } catch {}
@@ -2781,6 +2781,13 @@ function render() {
   const p = plan; plan = null; p?.();
 }
 const fan = () => `<div class="fan" aria-hidden="true">${[{c:'r',v:'7'},{c:'y',v:'rev'},{c:'w',v:'+4'},{c:'g',v:'3'},{c:'b',v:'+2'}].map((c, i) => `<div style="--k:${i - 2}">${cardSVG(c)}</div>`).join('')}</div>`;
+/* In het logboek staat een kaart als \u0001kleur:waarde\u0001 en een gekozen kleur als \u0002kleur\u0002 */
+const colorIcon = c => `<svg class="kl" viewBox="0 0 100 100" fill="${HEX[c]}" role="img" aria-label="${NAMES[c]}">${MOTIF[c]}</svg>`;
+const logHTML = t => t.split(/(\u0001[rbgyw]:[^\u0001]+\u0001|\u0002[rbgy]\u0002)/).map(x => {
+  if (x[0] === '\u0002') return colorIcon(x[1]);
+  if (x[0] !== '\u0001') return x.trim() ? `<span>${esc(x.trim())}</span>` : '';
+  const c = {c: x[1], v: x.slice(3, -1)}; return `<span class="mini" role="img" aria-label="${esc(label(c))}">${cardSVG(c)}</span>`;
+}).join('');
 const homeHTML = () => `<main class="page">${fan()}<h1 style="text-align:center">Laatste kaart!</h1>
   <label>Je naam<input type="text" data-k="name" id="name" maxlength="14" autocomplete="nickname" value="${esc(nameV)}"></label>
   <button class="${codeV ? '' : 'main'}" data-a="host" data-k="host">Nieuw spel maken</button>
@@ -2823,7 +2830,7 @@ function gameHTML() {
   <section class="mid"><p class="beurt ${mine ? 'mine' : ''} ${now < popT ? 'start' : ''}" aria-live="polite"><strong>${!cur ? 'Ronde voorbij' : mine ? (V.pending ? `Stapel of pak ${V.pending}` : V.drawn != null ? 'Speel of pas' : 'Jouw beurt!') : `Beurt: ${esc(cur.name)}`}</strong><span class="soft">${V.wait ? 'Jij speelt mee vanaf de volgende ronde' : cur ? `daarna ${after.id === V.me ? 'jij' : esc(after.name)}` : ''}</span></p><div class="table ${V.dir < 0 ? 'ccw' : ''}" style="--now:${HEX[V.color]}">${arrow('a')}
     <button class="pile ${mine && V.drawn == null && !hand.some(c => canPlay(c, V, V.top)) ? 'go' : ''}" data-a="draw" data-k="draw" aria-label="Kaart pakken" ${mine && V.drawn == null ? '' : 'disabled style="opacity:1"'}>${cardSVG()}${V.pending ? `<span class="pend">+${V.pending}</span>` : ''}</button>
     <div class="top" role="img" aria-label="Bovenste kaart: ${label(V.top)}, kleur ${NAMES[V.color]}">${cardSVG(topCard)}</div>${arrow('z')}</div>
-    <p class="log" aria-live="polite">${esc(V.log)}${V.top.c === 'w' ? ` <span class="soft">Kleur: ${NAMES[V.color]}</span>` : ''}</p></section>
+    <p class="log" aria-live="polite">${logHTML(V.log)}${V.top.c === 'w' && !V.log.includes('\u0002') ? `<span class="soft">Kleur</span>${colorIcon(V.color)}` : ''}</p></section>
   <section class="me">
     ${mine && V.drawn != null ? '<button data-a="pass" data-k="pass">Passen</button>' : ''}
     ${V.wait ? '' : `<button class="say ${canSay ? 'on' : ''}" data-a="say" data-k="say" ${canSay ? '' : 'disabled'}>Laatste kaart!</button>`}</section>
