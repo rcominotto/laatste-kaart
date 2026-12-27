@@ -43,9 +43,10 @@ svg.card text{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:
 /* speeltafel */
 .game{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;overflow:hidden}
 .bar{display:flex;align-items:center;padding:4px 8px 0 16px;font-size:15px}.bar span{margin-right:auto}
-.opps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px 10px}
+.opps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:16px 10px 6px}
 .opp{position:relative;background:var(--table);border:3px solid transparent;border-radius:16px;padding:5px 10px 7px;min-width:92px;max-width:140px;text-align:center;line-height:1.2}
-.opp.turn{border-color:var(--hot)}.opp.off{opacity:.6}
+.opp.turn{background:var(--hot);border-color:var(--ink);color:#2a0d08;font-weight:800;animation:glow 1.3s infinite}.opp.turn .tag{color:inherit}.opp.turn .backs i{background:#2a1230}
+.zet{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--ink);color:#2a0d08;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:800;white-space:nowrap}.opp.off{opacity:.6}
 .opp .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .backs{display:flex;justify-content:center;align-items:center;height:30px;margin-top:3px}
 .backs i{width:18px;height:27px;border-radius:3px;background:var(--hot);border:2px solid var(--ink);margin-left:-9px}.backs i:first-child{margin-left:0}
@@ -60,21 +61,21 @@ svg.card text{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:
 .pile::before{content:"";position:absolute;inset:5px -5px -5px 5px;border-radius:10px;background:#1d0b22}
 .pile svg{position:relative}.pile.go{animation:nudge 1.4s infinite}
 .pile .pend{position:absolute;inset:auto -10px -10px auto;background:var(--hot);color:#2a0d08;border-radius:99px;padding:2px 11px;font-weight:800;font-size:20px}
-.top.new{animation:land .35s cubic-bezier(.2,1.4,.5,1)}
+.fly{position:fixed;z-index:4;pointer-events:none;will-change:transform}.fly svg.card{box-shadow:0 10px 18px #0008}
+.hr button.wacht{visibility:hidden}
 .dir{position:absolute;width:34px;fill:none;stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .dir.a{left:14px}.dir.z{right:14px;transform:rotate(180deg)}.ccw .dir.a{transform:scaleY(-1)}.ccw .dir.z{transform:rotate(180deg) scaleY(-1)}
 .log{min-height:24px;text-align:center}
 .me{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;padding:4px 12px 8px}
 .me .say.on{background:var(--y);color:#2a1230;font-weight:800}
-.me strong{font-size:19px}
+.me strong{font-size:19px;padding:7px 0;min-height:43px}.me strong.mine{background:var(--hot);color:#2a0d08;border-radius:14px;padding:7px 18px;font-size:22px;line-height:1.3;font-weight:800;text-align:center;animation:glow 1.3s infinite}
 .hand{padding:14px 12px calc(12px + env(safe-area-inset-bottom));background:#1d0b22;border-top:4px solid var(--line);max-height:46dvh;overflow-y:auto}
-.hand.turn{border-color:var(--hot)}
+.hand.turn{border-color:var(--hot);background:#5a2438}
 .hr{display:flex;justify-content:center}.hr+.hr{margin-top:-40px}
 .hr button{flex:none;width:var(--cw);padding:0;background:none;border-radius:9px;margin-left:var(--m);transition:transform .15s}
 .hr button:first-child{margin-left:0}
 .hr button.no svg{filter:brightness(.5) saturate(.7)}
 .hr button.ok{transform:translateY(-8px)}.hr button.ok:hover{transform:translateY(-18px)}
-.hr button.new{animation:rise .35s backwards}
 .over{position:fixed;inset:0;background:#160719d9;display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
 .box{background:var(--table);border-radius:26px;padding:24px;width:min(400px,100%);display:flex;flex-direction:column;gap:14px;text-align:center}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -82,11 +83,10 @@ svg.card text{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:
 .cols svg{width:36px;fill:currentColor}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:#2a1230;border-radius:14px;padding:10px 18px;z-index:9;max-width:92vw;text-align:center}
 #toast:empty{display:none}
-@keyframes land{from{transform:translateY(-70px) rotate(-14deg) scale(1.25);opacity:.2}}
-@keyframes rise{from{transform:translateY(80px);opacity:0}}
+@keyframes glow{0%{box-shadow:0 0 0 0 #ff7a59b0}100%{box-shadow:0 0 0 14px #ff7a5900}}
 @keyframes nudge{50%{transform:translateY(-5px)}}
-@media(max-width:600px){.table{padding:14px 50px;gap:18px}.opp{min-width:80px;max-width:112px;padding:4px 7px 5px}
-.opps.many{gap:5px}.many .opp{min-width:66px;max-width:76px;padding:2px 4px 3px}.many .nm{font-size:13px}.many .backs{height:24px;margin:0}.many .backs i:nth-of-type(n+2){display:none}.many .backs i{width:14px;height:20px}.many .opp button{padding:2px 0;font-size:13px}.many .tag{font-size:13px;display:block}.many+.mid .table{--z:.95;padding:8px 50px}}
+@media(max-width:600px){.me strong{flex:1 0 100%;text-align:center}.table{padding:14px 50px;gap:18px}.opp{min-width:80px;max-width:112px;padding:4px 7px 5px}
+.opps.many{gap:16px 5px}.many .zet{padding:0 7px}.many .opp{min-width:66px;max-width:76px;padding:2px 4px 3px}.many .nm{font-size:13px}.many .backs{height:24px;margin:0}.many .backs i:nth-of-type(n+2){display:none}.many .backs i{width:14px;height:20px}.many .opp button{padding:2px 0;font-size:13px}.many .tag{font-size:13px;display:block}.many+.mid .table{--z:.95;padding:8px 50px}}
 @media(max-height:560px){:root{--cw:58px}.table{padding:6px 56px}.hand{padding-top:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -2506,7 +2506,7 @@ const label = c => c.c === 'w' ? (c.v === '+4' ? '+4' : 'een kleurkiezer') : `${
 /* Wat één speler mag zien: nooit de handen van anderen. */
 function view(s, pid) {
   const me = s.players.find(p => p.id === pid);
-  return {code: s.code, opts: s.opts, phase: s.phase, me: pid, hand: me ? me.hand : [], wait: me?.wait, top: topOf(s), color: s.color,
+  return {code: s.code, opts: s.opts, phase: s.phase, me: pid, hand: me ? [...me.hand] : [], wait: me?.wait, top: topOf(s), color: s.color,
     turn: s.phase === 'play' ? s.players[s.turn].id : null, dir: s.dir, pending: s.pending, drawn: s.players[s.turn] === me ? s.drawn : null,
     catchable: s.catchable, log: s.log, winner: s.winner, gain: s.gain,
     players: s.players.map((p, i) => ({id: p.id, name: p.name, bot: p.bot, online: p.online, wait: p.wait, said: p.said, n: p.hand.length, score: p.score, host: i === 0}))};
@@ -2602,7 +2602,7 @@ function changed() {
   clearTimeout(botT); clearTimeout(catchT);
   if (S.phase === 'play') {
     const cur = S.players[S.turn];
-    if (cur.bot || !cur.online) botT = setTimeout(() => { if (act(S, cur.id, botAction(S))) act(S, cur.id, {t: 'draw'}); changed(); }, cur.bot ? 1500 : 3500);
+    if (cur.bot || !cur.online) botT = setTimeout(() => { if (act(S, cur.id, botAction(S))) act(S, cur.id, {t: 'draw'}); changed(); }, (cur.bot ? 1900 : 3500) + (S.discard.length === 1 ? 1200 : 0));
     const bot = S.catchable && S.players.find(p => p.bot && !p.wait && p.id !== S.catchable);
     if (bot && Math.random() < .6) catchT = setTimeout(() => { if (!act(S, bot.id, {t: 'catch', id: S.catchable})) changed(); }, 1400);
   }
@@ -2684,7 +2684,7 @@ const $ = s => document.querySelector(s), app = $('#app');
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const clean = n => String(n || '').trim().slice(0, 14) || 'Speler';
 const unique = n => { let k = 2, r = n; while (S.players.some(p => p.name === r)) r = `${n} ${k++}`; return r; };
-let screen = 'home', picking = null, nameV = '', codeV = location.hash.slice(1, 6).toUpperCase(), seenHand = new Set(), seenTop = null, wasTurn = false, mute = false, toastT;
+let screen = 'home', picking = null, nameV = '', codeV = location.hash.slice(1, 6).toUpperCase(), wasTurn = false, mute = false, toastT;
 try { nameV = localStorage.getItem('naam') || ''; mute = localStorage.getItem('stil') === '1'; } catch {}
 const myName = () => clean(nameV);
 function toast(m) { $('#toast').textContent = m; clearTimeout(toastT); toastT = setTimeout(() => $('#toast').textContent = '', 3200); }
@@ -2697,25 +2697,86 @@ function show(v) {
   if (picking != null && !v.hand.some(c => c.i === picking && v.turn === v.me)) picking = null;
   const mine = v.turn === v.me;
   if (v.phase === 'end' && prev?.phase === 'play') beep(523, 659, 784, 1047);
-  else if (mine && !wasTurn) beep(660, 880);
+  else if (mine && !wasTurn) { beep(660, 880); try { navigator.vibrate?.(120); } catch {} }
   else if (v.top && v.top.i !== prev?.top?.i) beep(330);
-  wasTurn = mine; render();
+  wasTurn = mine;
+  plan = flights(prev, v); render();
+}
+
+/* ---- Vliegende kaarten: vergelijkt de vorige met de nieuwe toestand ---- */
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const FLY = 480, hide = {top: 0, under: null, over: 0, cards: new Map()}; // tot wanneer iets verborgen blijft
+const center = (el, w) => { const b = el?.getBoundingClientRect(); return b && b.width ? {x: b.x + b.width / 2, y: b.y + b.height / 2, w: w || b.width} : null; };
+const seat = id => center(app.querySelector(`[data-p="${id}"]`), 34);
+function fly(card, a, b, delay, flip) {
+  if (!a || !b) return;
+  const el = document.createElement('div'); el.className = 'fly'; el.innerHTML = cardSVG(flip ? null : card);
+  el.style.cssText = `width:${b.w}px;left:${b.x - b.w / 2}px;top:${b.y - b.w * .75}px`;
+  document.body.append(el);
+  const dx = a.x - b.x, dy = a.y - b.y, k = a.w / b.w, tilt = dx > 0 ? 14 : -14;
+  el.animate([
+    {transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(${tilt}deg)`},
+    {transform: `translate(${dx / 2}px,${dy / 2 - 26}px) scale(${flip ? 0 : (k + 1) / 2 * 1.12},${(k + 1) / 2 * 1.12}) rotate(${tilt / 2}deg)`},
+    {transform: 'none'}], {duration: FLY, delay, easing: 'ease-in-out', fill: 'both'});
+  if (delay) { el.style.visibility = 'hidden'; setTimeout(() => el.style.visibility = '', delay); }
+  if (flip) setTimeout(() => el.innerHTML = cardSVG(card), delay + FLY / 2);
+  setTimeout(() => el.remove(), delay + FLY + 40);
+}
+function flights(prev, v) {
+  hide.top = hide.over = 0; hide.cards.clear();
+  if (calm.matches || document.hidden || !v.top || v.phase === 'lobby' || !prev) return;
+  const now = Date.now(), jobs = [], fresh = v.phase === 'play' && prev.phase !== 'play';
+  let end = 0;
+  if (prev.phase === 'lobby' && !fresh) return;
+  if (fresh) {
+    const ps = v.players.filter(p => !p.wait), step = Math.min(70, 1500 / (7 * ps.length)), mine = [...v.hand];
+    for (let c = 0; c < 7; c++) ps.forEach((p, j) => jobs.push([p.id, p.id === v.me ? mine[c] : null, (c * ps.length + j) * step]));
+  } else {
+    const played = prev.phase === 'play' && v.top.i !== prev.top.i;
+    if (played) {
+      const me = prev.turn === v.me, from = me ? center(app.querySelector(`[data-a=card][data-v="${v.top.i}"]`)) : seat(prev.turn);
+      if (from) { hide.top = now + FLY; hide.under = prev.top; end = FLY; jobs.push([null, v.top, 0, from, !me]); }
+    }
+    const t0 = played ? FLY - 60 : 0;
+    for (const p of v.players) {
+      const q = prev.players.find(x => x.id === p.id); if (!q || p.wait) continue;
+      const n = p.n - q.n + (played && prev.turn === p.id ? 1 : 0); if (n <= 0) continue;
+      const had = new Set(prev.hand.map(c => c.i)), mine = v.hand.filter(c => !had.has(c.i));
+      for (let c = 0; c < Math.min(n, 12); c++) jobs.push([p.id, p.id === v.me ? mine[c] : null, t0 + c * 130]);
+    }
+  }
+  if (!jobs.length) return;
+  for (const [id, card, d] of jobs) { end = Math.max(end, d + FLY); if (id && card) hide.cards.set(card.i, now + d + FLY); }
+  hide.over = now + end;
+  return () => {
+    const pile = center($('.pile')), top = center($('.top'));
+    for (const [id, card, d, from, flip] of jobs) {
+      if (!id) fly(card, from, top, d, flip);
+      else if (id === v.me) {
+        fly(card, pile, center(app.querySelector(`[data-a=card][data-v="${card?.i}"]`)), d, true);
+        setTimeout(() => app.querySelector(`[data-a=card][data-v="${card?.i}"]`)?.classList.remove('wacht'), d + FLY);
+      } else fly(null, pile, seat(id), d);
+    }
+    if (hide.top) setTimeout(render, FLY + 5);
+    if (v.phase === 'end') setTimeout(render, end + 250);
+  };
 }
 const inviteURL = () => location.href.split('#')[0] + '#' + V.code;
 const online = /^http/.test(location.protocol);
 
 /* Niet hertekenen terwijl iemand een knop ingedrukt houdt: anders gaat de klik verloren. */
-let held = false, dirty = false;
+let held = false, dirty = false, plan = null;
+app.addEventListener('click', () => { held = false; }, true);
 app.addEventListener('pointerdown', () => { held = true; });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => setTimeout(() => { held = false; if (dirty) render(); }, 30));
 function render() {
   dirty = held; if (held) return;
   const f = document.activeElement?.dataset?.k, pos = $('.hand')?.scrollTop;
   app.innerHTML = !V ? (screen === 'wait' ? waitHTML() : homeHTML()) : V.phase === 'lobby' ? lobbyHTML() : gameHTML();
-  if (V?.top) seenTop = V.top.i;
-  if (V) seenHand = new Set(V.hand.map(c => c.i));
+  if (V && V.phase !== 'lobby' && scrollY) scrollTo(0, 0);
   if (f) app.querySelector(`[data-k="${f}"]`)?.focus({preventScroll: true});
   if (pos) $('.hand')?.scrollTo(0, pos);
+  const p = plan; plan = null; p?.();
 }
 const fan = () => `<div class="fan" aria-hidden="true">${[{c:'r',v:'7'},{c:'y',v:'rev'},{c:'w',v:'+4'},{c:'g',v:'3'},{c:'b',v:'+2'}].map((c, i) => `<div style="--k:${i - 2}">${cardSVG(c)}</div>`).join('')}</div>`;
 const homeHTML = () => `<main class="page">${fan()}<h1 style="text-align:center">Laatste kaart!</h1>
@@ -2749,21 +2810,22 @@ function gameHTML() {
   const m = Math.min(6, (W - each * cw) / Math.max(1, each - 1));
   const canSay = !V.wait && !me.said && (hand.length === 1 || (hand.length === 2 && mine));
   const arrow = c => `<svg class="dir ${c}" viewBox="0 0 34 60" aria-hidden="true"><path d="M26 54Q2 30 24 8M10 8l15-2 2 15"/></svg>`;
+  const now = Date.now(), topCard = now < hide.top ? hide.under : V.top;
   return `<main class="game"><div class="bar"><span class="soft">${net === NONET + ' Tegen computers spelen kan hier wel.' ? 'Alleen computerspelers' : net ? esc(net) : 'Spel ' + esc(V.code)}</span>
     <button class="quiet" data-a="mute" data-k="mute">${mute ? 'Geluid aan' : 'Geluid uit'}</button><button class="quiet" data-a="quit">Verlaat</button></div>
-  <section class="opps ${opps.length > 4 ? 'many' : ''}" aria-label="Medespelers">${opps.map(p => `<div class="opp ${p.id === V.turn ? 'turn' : ''} ${p.online ? '' : 'off'}"><span class="nm">${esc(p.name)}</span>
+  <section class="opps ${opps.length > 4 ? 'many' : ''}" aria-label="Medespelers">${opps.map(p => `<div data-p="${p.id}" class="opp ${p.id === V.turn ? 'turn' : ''} ${p.online ? '' : 'off'}">${p.id === V.turn ? '<span class="zet">aan zet</span>' : ''}<span class="nm">${esc(p.name)}</span>
     ${p.wait ? '<span class="tag">volgende ronde</span>' : `<div class="backs">${'<i></i>'.repeat(Math.min(p.n, 5))}<b>${p.n}</b></div>${!p.online ? '<span class="tag">weg</span>' : p.said && p.n === 1 ? '<span class="tag">laatste kaart!</span>' : ''}`}
     ${V.catchable === p.id && !V.wait ? `<button data-a="catch" data-v="${p.id}">Betrapt!</button>` : ''}</div>`).join('')}</section>
   <section class="mid"><div class="table ${V.dir < 0 ? 'ccw' : ''}" style="--now:${HEX[V.color]}">${arrow('a')}
     <button class="pile ${mine && V.drawn == null && !hand.some(c => canPlay(c, V, V.top)) ? 'go' : ''}" data-a="draw" data-k="draw" aria-label="Kaart pakken" ${mine && V.drawn == null ? '' : 'disabled style="opacity:1"'}>${cardSVG()}${V.pending ? `<span class="pend">+${V.pending}</span>` : ''}</button>
-    <div class="top ${V.top.i !== seenTop ? 'new' : ''}" role="img" aria-label="Bovenste kaart: ${label(V.top)}, kleur ${NAMES[V.color]}">${cardSVG(V.top)}</div>${arrow('z')}</div>
+    <div class="top" role="img" aria-label="Bovenste kaart: ${label(V.top)}, kleur ${NAMES[V.color]}">${cardSVG(topCard)}</div>${arrow('z')}</div>
     <p class="log" aria-live="polite">${esc(V.log)}${V.top.c === 'w' ? ` <span class="soft">Kleur: ${NAMES[V.color]}</span>` : ''}</p></section>
-  <section class="me"><strong>${V.wait ? 'Je speelt mee vanaf de volgende ronde' : mine ? (V.pending ? `Stapel of pak ${V.pending} kaarten` : V.drawn != null ? 'Speel je nieuwe kaart of pas' : 'Jij bent aan de beurt') : cur ? `${esc(cur.name)} is aan de beurt` : 'Ronde voorbij'}</strong>
+  <section class="me"><strong class="${mine ? 'mine' : ''}">${V.wait ? 'Je speelt mee vanaf de volgende ronde' : mine ? (V.pending ? `Stapel of pak ${V.pending} kaarten` : V.drawn != null ? 'Speel je nieuwe kaart of pas' : 'Jij bent aan de beurt!') : cur ? `${esc(cur.name)} is aan de beurt` : 'Ronde voorbij'}</strong>
     ${mine && V.drawn != null ? '<button data-a="pass" data-k="pass">Passen</button>' : ''}
     ${V.wait ? '' : `<button class="say ${canSay ? 'on' : ''}" data-a="say" data-k="say" ${canSay ? '' : 'disabled'}>Laatste kaart!</button>`}</section>
-  <section class="hand ${mine ? 'turn' : ''}" aria-label="Jouw kaarten">${Array.from({length: rows}, (_, r) => `<div class="hr" style="--m:${m}px">${hand.slice(r * each, r * each + each).map(c => { const ok = mine && canPlay(c, V, V.top); return `<button class="${mine ? (ok ? 'ok' : 'no') : ''} ${seenHand.has(c.i) ? '' : 'new'}" data-a="card" data-v="${c.i}" data-k="c${c.i}" aria-label="${label(c)}" aria-disabled="${!ok}">${cardSVG(c)}</button>`; }).join('')}</div>`).join('')}</section>
+  <section class="hand ${mine ? 'turn' : ''}" aria-label="Jouw kaarten">${Array.from({length: rows}, (_, r) => `<div class="hr" style="--m:${m}px">${hand.slice(r * each, r * each + each).map(c => { const ok = mine && canPlay(c, V, V.top); return `<button class="${mine ? (ok ? 'ok' : 'no') : ''} ${now < (hide.cards.get(c.i) || 0) ? 'wacht' : ''}" data-a="card" data-v="${c.i}" data-k="c${c.i}" aria-label="${label(c)}" aria-disabled="${!ok}">${cardSVG(c)}</button>`; }).join('')}</div>`).join('')}</section>
   ${picking != null ? `<div class="over" role="dialog" aria-modal="true" aria-label="Kies een kleur"><div class="box"><h2>Kies een kleur</h2><div class="cols">${COLORS.map(c => `<button data-a="color" data-v="${c}" style="background:${HEX[c]};color:${c === 'y' ? '#3a1d00' : '#fff6e6'}"><svg viewBox="0 0 100 100">${MOTIF[c]}</svg>${NAMES[c]}</button>`).join('')}</div><button class="quiet" data-a="nocolor">Toch niet</button></div></div>` : ''}
-  ${V.phase === 'end' ? `<div class="over"><div class="box"><h2>${V.winner === V.me ? 'Jij wint' : esc(V.players.find(p => p.id === V.winner)?.name || 'Iemand') + ' wint'} de ronde!</h2><p class="soft">+${V.gain} punten</p>
+  ${V.phase === 'end' && now >= hide.over ? `<div class="over"><div class="box"><h2>${V.winner === V.me ? 'Jij wint' : esc(V.players.find(p => p.id === V.winner)?.name || 'Iemand') + ' wint'} de ronde!</h2><p class="soft">+${V.gain} punten</p>
     <ul class="list">${[...V.players].sort((a, b) => b.score - a.score).map(p => `<li>${esc(p.name)}<b>${p.score}</b></li>`).join('')}</ul>
     ${S ? '<button class="main" data-a="start" data-k="start">Volgende ronde</button>' : '<p class="soft">De host start de volgende ronde.</p>'}</div></div>` : ''}</main>`;
 }
