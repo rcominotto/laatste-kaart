@@ -44,7 +44,7 @@ svg.card text{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:
 .game{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
 .bar{display:flex;align-items:center;padding:4px 8px 0 16px;font-size:15px}.bar span{margin-right:auto}
 /* arena: gekleurde tafel met de spelers eromheen */
-.arena{position:relative;width:min(100% - 12px,980px);margin:14px auto 4px}
+.arena{position:relative;width:min(100% - 28px,800px);height:calc(100% - 18px);max-height:410px;align-self:center;margin:14px auto 4px}
 .vlak{position:absolute;inset:20px 22px 0;border-radius:44%/48%;overflow:hidden;background:var(--was);box-shadow:0 0 0 7px #fff6e6,0 12px 30px #000a}
 .vlak i{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,var(--now),var(--diep));display:grid;place-items:center}
 .vlak.wissel i{animation:kleur .7s ease-out}
@@ -64,7 +64,7 @@ svg.card text{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:
 .mid{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:var(--pt) 12px 12px;color:var(--inkt)}.mid .soft{color:inherit;opacity:.85}
 .table{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:8px}
 .table>div,.table>button{flex:none;width:calc(var(--cw)*var(--z,1.1))}
-@media(min-width:900px) and (min-height:700px){.table{--z:1.45}}
+@media(min-width:900px) and (min-height:700px){.table{--z:1.3}}
 .top svg.card{box-shadow:0 0 0 3px #2a1230,0 8px 18px #0009}
 .pak{position:absolute;z-index:1;bottom:-15px;left:50%;transform:translateX(-50%);background:#2a1230;color:#fff6e6;border:3px solid #fff6e6;border-radius:99px;padding:2px 12px;font-size:16px;line-height:1.3;font-weight:800;white-space:nowrap}
 .pile{position:relative;background:none;padding:0;border-radius:10px}
@@ -2868,7 +2868,7 @@ function gameHTML() {
   const spots = seats(opps.length), go = mine && V.drawn == null && !hand.some(c => canPlay(c, V, V.top));
   return `<main class="game"><div class="bar"><span class="soft">${net === NONET + ' Tegen computers spelen kan hier wel.' ? 'Alleen computerspelers' : net ? esc(net) : 'Spel ' + esc(V.code)}</span>
     <button class="quiet" data-a="mute" data-k="mute">${mute ? 'Geluid aan' : 'Geluid uit'}</button><button class="quiet" data-a="quit">Verlaat</button></div>
-  <div class="arena" style="--now:${HEX[kl]};--diep:${DEEP[kl]};--was:${DEEP[tintWas]};--inkt:${INK[kl]};--pt:${opps.length === 2 && innerWidth > 600 ? 26 : 74}px"><div class="vlak ${now < tintT ? 'wissel' : ''}"><i><svg viewBox="0 0 100 100" aria-hidden="true">${MOTIF[kl]}</svg></i></div>
+  <div class="arena" style="--now:${HEX[kl]};--diep:${DEEP[kl]};--was:${DEEP[tintWas]};--inkt:${INK[kl]};--pt:${opps.length === 2 && innerWidth > 600 ? 26 : innerHeight > 700 ? 88 : 74}px"><div class="vlak ${now < tintT ? 'wissel' : ''}"><i><svg viewBox="0 0 100 100" aria-hidden="true">${MOTIF[kl]}</svg></i></div>
   <section class="opps ${opps.length > 3 ? 'many' : ''}" aria-label="Medespelers">${opps.map((p, i) => `<div style="--x:${spots[i][0]}%;--y0:${spots[i][1]}%" data-p="${p.id}" data-a="tip" data-v="${p.id}" class="opp ${p.id === V.turn ? 'turn' : ''} ${p.online ? '' : 'off'}">${p.id === V.turn ? '<span class="zet">aan zet</span>' : ''}<span class="nm">${esc(p.name)}</span>
     ${p.wait ? '<span class="tag">volgende ronde</span>' : `<div class="backs">${'<i></i>'.repeat(Math.min(p.n, 5))}<b>${p.n}</b></div>${!p.online ? '<span class="tag">weg</span>' : p.said && p.n === 1 ? '<span class="tag">laatste kaart!</span>' : ''}`}
     ${V.catchable === p.id && !V.wait ? `<button data-a="catch" data-v="${p.id}" aria-label="${esc(p.name)} vergat te roepen: geef 2 kaarten">${bubble(true)}+2</button>` : ''}</div>`).join('')}</section>
