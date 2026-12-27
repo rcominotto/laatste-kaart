@@ -65,10 +65,10 @@ svg.card text{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:
 .hr button.wacht{visibility:hidden}
 .dir{position:absolute;width:34px;fill:none;stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .dir.a{left:14px}.dir.z{right:14px;transform:rotate(180deg)}.ccw .dir.a{transform:scaleY(-1)}.ccw .dir.z{transform:rotate(180deg) scaleY(-1)}
+.beurt{text-align:center;line-height:1.1}.beurt strong{display:block;font-size:30px;font-weight:800;overflow-wrap:anywhere}.beurt.mine strong{color:var(--hot);font-size:36px;line-height:33px}.beurt.start strong{animation:pop .4s cubic-bezier(.2,1.6,.5,1)}.beurt span{display:block;min-height:20px;margin-top:3px}
 .log{min-height:24px;text-align:center}
 .me{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;padding:4px 12px 8px}
 .me .say.on{background:var(--y);color:#2a1230;font-weight:800}
-.me strong{font-size:19px;padding:7px 0;min-height:43px}.me strong.mine{color:var(--hot);font-size:30px;line-height:1;font-weight:800;}.me strong.start{animation:pop .4s cubic-bezier(.2,1.6,.5,1)}
 .hand{padding:14px 12px calc(12px + env(safe-area-inset-bottom));background:#1d0b22;border-top:4px solid var(--line);max-height:46dvh;overflow-y:auto}
 .hand.turn{border-color:var(--hot);background:#5a2438;box-shadow:0 -10px 34px #ff7a5966}
 .hr{display:flex;justify-content:center}.hr+.hr{margin-top:-40px}
@@ -86,7 +86,7 @@ svg.card text{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @keyframes glow{0%{box-shadow:0 0 0 0 #ff7a59b0}100%{box-shadow:0 0 0 14px #ff7a5900}}
 @keyframes nudge{50%{transform:translateY(-5px)}}
-@media(max-width:600px){.me strong{flex:1 0 100%;text-align:center}.table{padding:14px 50px;gap:18px}.opp{min-width:80px;max-width:112px;padding:4px 7px 5px}
+@media(max-width:600px){.table{padding:14px 50px;gap:18px}.opp{min-width:80px;max-width:112px;padding:4px 7px 5px}
 .opps.many{gap:16px 5px}.many .zet{padding:0 7px}.many .opp{min-width:66px;max-width:76px;padding:2px 4px 3px}.many .nm{font-size:13px}.many .backs{height:24px;margin:0}.many .backs i:nth-of-type(n+2){display:none}.many .backs i{width:14px;height:20px}.many .opp button{padding:2px 0;font-size:13px}.many .tag{font-size:13px;display:block}.many+.mid .table{--z:.95;padding:8px 50px}}
 @media(max-height:560px){:root{--cw:58px}.table{padding:6px 56px}.hand{padding-top:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -2697,8 +2697,9 @@ function show(v) {
   const prev = V; V = v;
   if (picking != null && !v.hand.some(c => c.i === picking && v.turn === v.me)) picking = null;
   const mine = v.turn === v.me;
+  if (v.turn !== prev?.turn) popT = Date.now() + 60;
   if (v.phase === 'end' && prev?.phase === 'play') beep(523, 659, 784, 1047);
-  else if (mine && !wasTurn) { popT = Date.now() + 60; beep(660, 880); try { navigator.vibrate?.(120); } catch {} }
+  else if (mine && !wasTurn) { beep(660, 880); try { navigator.vibrate?.(120); } catch {} }
   else if (v.top && v.top.i !== prev?.top?.i) beep(330);
   wasTurn = mine;
   plan = flights(prev, v); render();
@@ -2805,6 +2806,8 @@ function lobbyHTML() {
 function gameHTML() {
   const mine = V.turn === V.me, k = V.players.findIndex(p => p.id === V.me), me = V.players[k];
   const opps = [...V.players.slice(k + 1), ...V.players.slice(0, k)], cur = V.players.find(p => p.id === V.turn);
+  let j = V.players.indexOf(cur); if (cur) do j = (j + V.dir + V.players.length) % V.players.length; while (V.players[j].wait);
+  const after = V.players[j];
   const ord = 'rygbw', hand = [...V.hand].sort((a, b) => ord.indexOf(a.c) - ord.indexOf(b.c) || a.v.localeCompare(b.v));
   const cw = parseFloat(getComputedStyle($('#probe')).width), W = Math.min(innerWidth, 1200) - 24;
   const per = Math.max(3, Math.floor((W - cw) / 31) + 1), rows = Math.ceil(hand.length / per) || 1, each = Math.ceil(hand.length / rows);
@@ -2817,11 +2820,11 @@ function gameHTML() {
   <section class="opps ${opps.length > 4 ? 'many' : ''}" aria-label="Medespelers">${opps.map(p => `<div data-p="${p.id}" class="opp ${p.id === V.turn ? 'turn' : ''} ${p.online ? '' : 'off'}">${p.id === V.turn ? '<span class="zet">aan zet</span>' : ''}<span class="nm">${esc(p.name)}</span>
     ${p.wait ? '<span class="tag">volgende ronde</span>' : `<div class="backs">${'<i></i>'.repeat(Math.min(p.n, 5))}<b>${p.n}</b></div>${!p.online ? '<span class="tag">weg</span>' : p.said && p.n === 1 ? '<span class="tag">laatste kaart!</span>' : ''}`}
     ${V.catchable === p.id && !V.wait ? `<button data-a="catch" data-v="${p.id}">Betrapt!</button>` : ''}</div>`).join('')}</section>
-  <section class="mid"><div class="table ${V.dir < 0 ? 'ccw' : ''}" style="--now:${HEX[V.color]}">${arrow('a')}
+  <section class="mid"><p class="beurt ${mine ? 'mine' : ''} ${now < popT ? 'start' : ''}" aria-live="polite"><strong>${!cur ? 'Ronde voorbij' : mine ? (V.pending ? `Stapel of pak ${V.pending}` : V.drawn != null ? 'Speel of pas' : 'Jouw beurt!') : `Beurt: ${esc(cur.name)}`}</strong><span class="soft">${V.wait ? 'Jij speelt mee vanaf de volgende ronde' : cur ? `daarna ${after.id === V.me ? 'jij' : esc(after.name)}` : ''}</span></p><div class="table ${V.dir < 0 ? 'ccw' : ''}" style="--now:${HEX[V.color]}">${arrow('a')}
     <button class="pile ${mine && V.drawn == null && !hand.some(c => canPlay(c, V, V.top)) ? 'go' : ''}" data-a="draw" data-k="draw" aria-label="Kaart pakken" ${mine && V.drawn == null ? '' : 'disabled style="opacity:1"'}>${cardSVG()}${V.pending ? `<span class="pend">+${V.pending}</span>` : ''}</button>
     <div class="top" role="img" aria-label="Bovenste kaart: ${label(V.top)}, kleur ${NAMES[V.color]}">${cardSVG(topCard)}</div>${arrow('z')}</div>
     <p class="log" aria-live="polite">${esc(V.log)}${V.top.c === 'w' ? ` <span class="soft">Kleur: ${NAMES[V.color]}</span>` : ''}</p></section>
-  <section class="me"><strong class="${mine ? 'mine' : ''} ${mine && now < popT ? 'start' : ''}">${V.wait ? 'Je speelt mee vanaf de volgende ronde' : mine ? (V.pending ? `Stapel of pak ${V.pending}` : V.drawn != null ? 'Speel of pas' : 'Jouw beurt!') : cur ? `${esc(cur.name)} is aan de beurt` : 'Ronde voorbij'}</strong>
+  <section class="me">
     ${mine && V.drawn != null ? '<button data-a="pass" data-k="pass">Passen</button>' : ''}
     ${V.wait ? '' : `<button class="say ${canSay ? 'on' : ''}" data-a="say" data-k="say" ${canSay ? '' : 'disabled'}>Laatste kaart!</button>`}</section>
   <section class="hand ${mine ? 'turn' : ''}" aria-label="Jouw kaarten">${Array.from({length: rows}, (_, r) => `<div class="hr" style="--m:${m}px">${hand.slice(r * each, r * each + each).map(c => { const ok = mine && canPlay(c, V, V.top); return `<button class="${mine ? (ok ? 'ok' : 'no') : ''} ${now < (hide.cards.get(c.i) || 0) ? 'wacht' : ''}" data-a="card" data-v="${c.i}" data-k="c${c.i}" aria-label="${label(c)}" aria-disabled="${!ok}">${cardSVG(c)}</button>`; }).join('')}</div>`).join('')}</section>
